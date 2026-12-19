@@ -2,15 +2,20 @@
 
 from collections import defaultdict
 from datetime import datetime
+from zoneinfo import ZoneInfo
+
+# A loja fica em Campina Grande (PB); o caixa fecha pelo calendário local de lá.
+FUSO_DA_LOJA = ZoneInfo("America/Fortaleza")
 
 
 def data_do_pedido(criado_em: int) -> str:
     """Devolve a data (AAAA-MM-DD) em que o pedido entra no relatório.
 
     `criado_em` é o instante do pedido em segundos desde a época Unix,
-    como gravado pelo sistema de pagamentos.
+    como gravado pelo sistema de pagamentos. A data é a do calendário da loja,
+    independentemente do fuso horário da máquina que gera o relatório.
     """
-    return datetime.fromtimestamp(criado_em).date().isoformat()
+    return datetime.fromtimestamp(criado_em, tz=FUSO_DA_LOJA).date().isoformat()
 
 
 def vendas_por_dia(pedidos: list[dict]) -> dict[str, int]:
